@@ -1296,7 +1296,154 @@ L 685.9 150.4
 </div>
 <div class="kicker" style="margin-top:22px">Aurkezpenaren kalitatea aztertzeko irizpideak</div>
 <div class="rubric"><div><b>Kontzeptuen erabilera</b><span>Termino zientifikoak zuzen erabiltzea.</span></div><div><b>Ebidentziak</b><span>Ondorioak egitura zehatzekin justifikatzea.</span></div><div><b>Koherentzia</b><span>Hipotesien eta ondorioen arteko lotura.</span></div><div><b>Komunikazioa</b><span>Azalpen argia eta galderen erantzuna.</span></div></div>
-<div class="panel" style="margin-top:16px"><h3>Azken 6 minutuak · Sintesia eta hausnarketa</h3><p>Berrikusi hasierako hipotesiak eta idatzi zein aldatu duzuen, zergatik eta zer ebidentziak eragin duen aldaketa. Ondoren, bete autoebaluazioa eta aukeratu hurrengoan hobetu nahi duzuen alderdi bat. Transferentzia-galdera: zer irizpide erabiliko zenituzkete beste elikagai baten etiketa kimikoki interpretatzeko?</p></div>
+<!-- Editado por Imanol Ania -->
+<!-- TALDEEN ARTEKO KOEBALUAZIOA -->
+<div class="card" style="margin-top:22px;">
+    <h3>Taldeen arteko koebaluazioa</h3>
+
+    <p>
+        Beste talde baten aurkezpena entzun ondoren, talde bakoitzak
+        feedback eraikitzailea emango du, honako bi alderdi hauek
+        identifikatuz:
+    </p>
+
+    <ul>
+        <li>
+            <strong>Indargune bat:</strong> aurkezpenean ondo azaldu
+            edo argudiatu duten alderdi bat.
+        </li>
+        <li>
+            <strong>Hobetzeko proposamen bat:</strong> azalpena edo
+            arrazoibide zientifikoa hobetzeko iradokizun bat.
+        </li>
+    </ul>
+
+    <p>
+        Feedbacka errespetuzkoa, zehatza eta ikaskuntza hobetzeko
+        erabilgarria izan behar da.
+    </p>
+
+    <div class="field" style="margin-top:16px;">
+        <label for="feedbackGroup">Taldearen izena</label>
+        <input type="text" id="feedbackGroup"
+            placeholder="Idatzi taldearen izena"/>
+    </div>
+
+    <div class="field" style="margin-top:12px;">
+        <label for="strength">Indargune bat</label>
+        <textarea id="strength"
+            placeholder="Zer azaldu edo argudiatu dute ondo?"></textarea>
+    </div>
+
+    <div class="field" style="margin-top:12px;">
+        <label for="improvement">Hobetzeko proposamen bat</label>
+        <textarea id="improvement"
+            placeholder="Zer hobetu dezakete azalpena edo arrazoibidea?"></textarea>
+    </div>
+
+    <button type="button" id="downloadFeedback"
+        style="margin-top:14px;">
+        Koebaluazioa TXT formatuan deskargatu
+    </button>
+</div>
+
+
+<!-- USTE OKERREN IDENTIFIKAZIOA ETA ZUZENKETA -->
+<div class="card" style="margin-top:16px;">
+    <h3>Uste okerren identifikazioa eta zuzenketa</h3>
+
+    <p>
+        Beste taldeen aurkezpenak entzun ondoren, talde bakoitzak
+        honako galdera hauei erantzungo die:
+    </p>
+
+    <ul>
+        <li>Azalpenetan ohiko uste okerren bat agertu al da?</li>
+        <li>
+            Zein azalpen zientifikok laguntzen du uste hori zuzentzen?
+        </li>
+    </ul>
+
+    <div class="field" style="margin-top:16px;">
+        <label for="misconceptionGroup">Taldearen izena</label>
+        <input type="text" id="misconceptionGroup"
+            placeholder="Idatzi taldearen izena"/>
+    </div>
+
+    <div class="field" style="margin-top:12px;">
+        <label for="misconception">Uste okerra</label>
+        <textarea id="misconception"
+            placeholder="Zein uste oker identifikatu duzue?"></textarea>
+    </div>
+
+    <div class="field" style="margin-top:12px;">
+        <label for="scientificExplanation">
+            Zein azalpen zientifikok laguntzen du uste hori zuzentzen?
+        </label>
+        <textarea id="scientificExplanation"
+            placeholder="Azaldu uste okerra zuzentzeko azalpen zientifikoa."></textarea>
+    </div>
+
+    <button type="button" id="downloadMisconception"
+        style="margin-top:14px;">
+        Hausnarketa TXT formatuan deskargatu
+    </button>
+</div>
+
+
+<script>
+(function () {
+    function downloadTxt(filename, content) {
+        const blob = new Blob(["\uFEFF" + content], {
+            type: "text/plain;charset=utf-8"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("downloadFeedback")
+        .addEventListener("click", function () {
+            const group = document.getElementById("feedbackGroup").value.trim();
+            const strength = document.getElementById("strength").value.trim();
+            const improvement = document.getElementById("improvement").value.trim();
+
+            const content =
+                "TALDEEN ARTEKO KOEBALUAZIOA\n" +
+                "============================\n\n" +
+                "Taldea: " + (group || "Adierazi gabe") + "\n\n" +
+                "INDARGUNEA:\n" + (strength || "Erantzunik gabe") + "\n\n" +
+                "HOBETZEKO PROPOSAMENA:\n" +
+                (improvement || "Erantzunik gabe") + "\n";
+
+            downloadTxt("taldeen_arteko_koebaluazioa.txt", content);
+        });
+
+    document.getElementById("downloadMisconception")
+        .addEventListener("click", function () {
+            const group = document.getElementById("misconceptionGroup").value.trim();
+            const misconception = document.getElementById("misconception").value.trim();
+            const explanation = document.getElementById("scientificExplanation").value.trim();
+
+            const content =
+                "USTE OKERREN IDENTIFIKAZIOA ETA ZUZENKETA\n" +
+                "=========================================\n\n" +
+                "Taldea: " + (group || "Adierazi gabe") + "\n\n" +
+                "USTE OKERRA:\n" +
+                (misconception || "Erantzunik gabe") + "\n\n" +
+                "AZALPEN ZIENTIFIKOA:\n" +
+                (explanation || "Erantzunik gabe") + "\n";
+
+            downloadTxt("uste_okerren_hausnarketa.txt", content);
+        });
+})();
+</script>
+
+ <div class="panel" style="margin-top:16px"><h3>Azken 6 minutuak · Sintesia eta hausnarketa</h3><p>Berrikusi hasierako hipotesiak eta idatzi zein aldatu duzuen, zergatik eta zer ebidentziak eragin duen aldaketa. Ondoren, bete autoebaluazioa eta aukeratu hurrengoan hobetu nahi duzuen alderdi bat. Transferentzia-galdera: zer irizpide erabiliko zenituzkete beste elikagai baten etiketa kimikoki interpretatzeko?</p></div>
 </section>
 <section id="autoebaluazioa">
 <div class="section-head"><div><div class="kicker">09 · Amaierako egiaztapena</div><h2>Autoebaluazioa</h2></div><p>Markatu jarduera amaitzean lortu dituzun alderdiak. Ez da azterketa bat: ikasitakoa berrikusteko eta hobetu beharrekoa identifikatzeko tresna da.</p></div>
