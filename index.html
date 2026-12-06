@@ -1312,7 +1312,8 @@ L 685.9 150.4
 </div>
 </section>
 <!-- Editado por Imanol Ania -->
- <div class="card" style="margin-top:16px;">
+
+<div class="card" style="margin-top:16px;">
     <h3>Taldekideen koebaluazioa</h3>
     <p>
         Taldekide bakoitzaren ekarpena ebaluatzeko, erabil itzazue
@@ -1326,56 +1327,127 @@ L 685.9 150.4
         <strong>OA</strong> = oso altua
     </p>
 
-    <div style="overflow-x:auto;">
-        <table>
+    <div class="field">
+        <label for="numMembers">Taldekide kopurua</label>
+        <select id="numMembers">
+            <option value="2">2 taldekide</option>
+            <option value="3" selected>3 taldekide</option>
+            <option value="4">4 taldekide</option>
+            <option value="5">5 taldekide</option>
+            <option value="6">6 taldekide</option>
+            <option value="7">7 taldekide</option>
+            <option value="8">8 taldekide</option>
+        </select>
+    </div>
+
+    <div style="overflow-x:auto; margin-top:12px;">
+        <table id="peerEvaluationTable">
             <thead>
                 <tr>
                     <th>Taldekidearen izena</th>
                     <th>Ebaluazioa</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr>
-                    <td><input type="text" placeholder="Izena"/></td>
-                    <td>
-                        <select>
-                            <option value="">Aukeratu…</option>
-                            <option value="B">B – Baxua</option>
-                            <option value="E">E – Erdizka</option>
-                            <option value="A">A – Altua</option>
-                            <option value="OA">OA – Oso altua</option>
-                        </select>
-                    </td>
-                </tr>
-                <tr>
-                    <td><input type="text" placeholder="Izena"/></td>
-                    <td>
-                        <select>
-                            <option value="">Aukeratu…</option>
-                            <option value="B">B – Baxua</option>
-                            <option value="E">E – Erdizka</option>
-                            <option value="A">A – Altua</option>
-                            <option value="OA">OA – Oso altua</option>
-                        </select>
-                    </td>
-                </tr>
-                <tr>
-                    <td><input type="text" placeholder="Izena"/></td>
-                    <td>
-                        <select>
-                            <option value="">Aukeratu…</option>
-                            <option value="B">B – Baxua</option>
-                            <option value="E">E – Erdizka</option>
-                            <option value="A">A – Altua</option>
-                            <option value="OA">OA – Oso altua</option>
-                        </select>
-                    </td>
-                </tr>
+            <tbody id="peerEvaluationRows">
             </tbody>
         </table>
     </div>
+
+    <button type="button" id="downloadPeerEvaluation"
+        style="margin-top:14px;">
+        Koebaluazioa TXT formatuan deskargatu
+    </button>
 </div>
- 
+
+<script>
+(function () {
+    const numberSelect = document.getElementById("numMembers");
+    const rowsContainer = document.getElementById("peerEvaluationRows");
+    const downloadButton = document.getElementById("downloadPeerEvaluation");
+
+    function createRows() {
+        const previousData = Array.from(
+            rowsContainer.querySelectorAll("tr")
+        ).map(row => ({
+            name: row.querySelector(".member-name").value,
+            grade: row.querySelector(".member-grade").value
+        }));
+
+        const count = Number(numberSelect.value);
+        rowsContainer.innerHTML = "";
+
+        for (let i = 0; i < count; i++) {
+            const data = previousData[i] || { name: "", grade: "" };
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            const nameInput = document.createElement("input");
+            nameInput.type = "text";
+            nameInput.className = "member-name";
+            nameInput.placeholder = "Izena";
+            nameInput.value = data.name;
+            nameCell.appendChild(nameInput);
+
+            const gradeCell = document.createElement("td");
+            const gradeSelect = document.createElement("select");
+            gradeSelect.className = "member-grade";
+
+            const options = [
+                ["", "Aukeratu…"],
+                ["B", "B – Baxua"],
+                ["E", "E – Erdizka"],
+                ["A", "A – Altua"],
+                ["OA", "OA – Oso altua"]
+            ];
+
+            options.forEach(([value, label]) => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = label;
+                gradeSelect.appendChild(option);
+            });
+
+            gradeSelect.value = data.grade;
+            gradeCell.appendChild(gradeSelect);
+
+            row.appendChild(nameCell);
+            row.appendChild(gradeCell);
+            rowsContainer.appendChild(row);
+        }
+    }
+
+    numberSelect.addEventListener("change", createRows);
+
+    downloadButton.addEventListener("click", function () {
+        const rows = rowsContainer.querySelectorAll("tr");
+        let content = "TALDEKIDEEN KOEBALUAZIOA\n";
+        content += "=========================\n\n";
+        content += "B = Baxua | E = Erdizka | A = Altua | OA = Oso altua\n\n";
+
+        rows.forEach((row, index) => {
+            const name = row.querySelector(".member-name").value.trim()
+                || "Taldekidea " + (index + 1);
+            const grade = row.querySelector(".member-grade").value || "Ebaluatu gabe";
+
+            content += name + " : " + grade + "\n";
+        });
+
+        const file = new Blob(["\uFEFF" + content], {
+            type: "text/plain;charset=utf-8"
+        });
+
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "taldekideen_koebaluazioa.txt";
+        link.click();
+        URL.revokeObjectURL(url);
+    });
+
+    createRows();
+})();
+</script>
+
 <section id="antolaketa">
 <div class="section-head"><div><div class="kicker">10 · Antolaketa eta inklusioa</div><h2>Talde-lana eta IDU neurriak</h2></div><p>Ikasle guztiek jardueran parte hartzeko aukera izan dezaten, informazioa hainbat modutan aurkezten da eta erantzuteko bide desberdinak eskaintzen dira.</p></div>
 <!-- Editado por Imanol Ania -->
